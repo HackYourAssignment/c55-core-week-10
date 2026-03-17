@@ -1,10 +1,39 @@
 // API documentation: https://www.thecocktaildb.com/api.php
 
 import path from 'path';
+import fs from 'fs/promises';
 
 const BASE_URL = 'https://www.thecocktaildb.com/api/json/v1/1';
 
-// Add helper functions as needed here
+function generateMarkdown(drinks) {
+  let markdown = '';
+
+  for (const drink of drinks) {
+    markdown += `## ${drink.strDrink}\n\n`;
+
+    markdown += `![${drink.strDrink}](${drink.strDrinkThumb}/medium)\n\n`;
+
+    markdown += `**Category:** ${drink.strCategory}\n\n`;
+    markdown += `**Alcoholic:** ${drink.strAlcoholic}\n\n`;
+
+    markdown += `**Ingredients:**\n`;
+
+    for (let i = 1; i <= 15; i++) {
+      const ingredient = drink[`strIngredient${i}`];
+      const measure = drink[`strMeasure${i}`];
+
+      if (!ingredient) break;
+
+      markdown += `- ${measure || ''} ${ingredient}\n`;
+    }
+
+    markdown += `\n**Instructions:** ${drink.strInstructions}\n\n`;
+    markdown += `**Glass:** ${drink.strGlass}\n\n`;
+    markdown += `---\n\n`;
+  }
+
+  return markdown;
+}
 
 export async function main() {
   if (process.argv.length < 3) {
@@ -19,15 +48,27 @@ export async function main() {
   const outPath = path.join(__dirname, `./output/${cocktailName}.md`);
 
   try {
-    // 1. Fetch data from the API at the given URL
-    // 2. Generate markdown content to match the examples
-    // 3. Write the generated content to a markdown file as given by outPath
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch data from API');
+    }
+
+    const data = await response.json();
+
+    if (!data.drinks) {
+      throw new Error('No cocktails found');
+    }
+
+    const markdown = generateMarkdown(data.drinks);
+
+    await fs.writeFile(outPath, markdown);
+
   } catch (error) {
-    // 4. Handle errors
+    console.error('Error:', error.message);
   }
 }
 
-// Do not change the code below
 if (!process.env.VITEST) {
   main();
 }
