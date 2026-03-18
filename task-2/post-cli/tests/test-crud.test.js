@@ -63,7 +63,7 @@ describe('Complete CRUD Operations', () => {
       expect.objectContaining({
         method: 'POST',
         body: JSON.stringify({ name: testUser, password: testPassword }),
-      })
+      }),
     );
 
     // Set token for subsequent authenticated requests
@@ -88,7 +88,7 @@ describe('Complete CRUD Operations', () => {
           Authorization: 'Bearer jwt-token-abc',
         }),
         body: JSON.stringify({ text: postText }),
-      })
+      }),
     );
 
     // Mock READ posts response
@@ -109,7 +109,7 @@ describe('Complete CRUD Operations', () => {
         headers: expect.objectContaining({
           Authorization: 'Bearer jwt-token-abc',
         }),
-      })
+      }),
     );
 
     // Mock UPDATE post response
@@ -131,7 +131,7 @@ describe('Complete CRUD Operations', () => {
           Authorization: 'Bearer jwt-token-abc',
         }),
         body: JSON.stringify({ text: updatedText }),
-      })
+      }),
     );
 
     // Mock READ updated posts response
@@ -152,6 +152,11 @@ describe('Complete CRUD Operations', () => {
     fetchMock.mockResolvedValueOnce({
       ok: true,
       status: 200,
+      json: async () => ({
+        id: 1,
+        text: 'Updated post text!',
+        message: 'Post deleted',
+      }),
     });
 
     // DELETE: Remove the post
@@ -163,13 +168,14 @@ describe('Complete CRUD Operations', () => {
         headers: expect.objectContaining({
           Authorization: 'Bearer jwt-token-abc',
         }),
-      })
+      }),
     );
 
     // Mock DELETE user response
     fetchMock.mockResolvedValueOnce({
       ok: true,
       status: 200,
+      json: async () => ({ user: 'Alice', message: 'User deleted' }),
     });
 
     // DELETE: Remove the user
@@ -181,7 +187,7 @@ describe('Complete CRUD Operations', () => {
         headers: expect.objectContaining({
           Authorization: 'Bearer jwt-token-abc',
         }),
-      })
+      }),
     );
   });
 
@@ -208,7 +214,7 @@ describe('Complete CRUD Operations', () => {
           Authorization: 'Bearer mock-jwt-token',
         }),
         body: JSON.stringify({ text: newText }),
-      })
+      }),
     );
   });
 
@@ -218,6 +224,7 @@ describe('Complete CRUD Operations', () => {
     fetchMock.mockResolvedValueOnce({
       ok: true,
       status: 200,
+      json: async () => ({ user: 'mock-user', message: 'User deleted' }),
     });
 
     await deleteUser();
@@ -230,7 +237,7 @@ describe('Complete CRUD Operations', () => {
         headers: expect.objectContaining({
           Authorization: 'Bearer mock-jwt-token',
         }),
-      })
+      }),
     );
   });
 
@@ -240,6 +247,7 @@ describe('Complete CRUD Operations', () => {
     fetchMock.mockResolvedValueOnce({
       ok: true,
       status: 200,
+      json: async () => ({ id: 5, text: 'some text', message: 'Post deleted' }),
     });
 
     await deletePost(5);
@@ -252,7 +260,7 @@ describe('Complete CRUD Operations', () => {
         headers: expect.objectContaining({
           Authorization: 'Bearer mock-jwt-token',
         }),
-      })
+      }),
     );
   });
 
@@ -275,7 +283,7 @@ describe('Complete CRUD Operations', () => {
         headers: expect.objectContaining({
           Authorization: 'Bearer mock-jwt-token',
         }),
-      })
+      }),
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
