@@ -1,10 +1,58 @@
 // API documentation: https://www.thecocktaildb.com/api.php
 
+import fs from 'fs/promises';
 import path from 'path';
 
 const BASE_URL = 'https://www.thecocktaildb.com/api/json/v1/1';
 
 // Add helper functions as needed here
+function toAlcoholicValue(alcoholicType) {
+  return alcoholicType === 'Alcoholic' ? 'Yes' : 'No';
+}
+
+function buildIngredientsList(drink) {
+  const ingredients = [];
+
+  for (let index = 1; index <= 15; index += 1) {
+    const ingredient = drink[`strIngredient${index}`]?.trim();
+
+    if (!ingredient) {
+      continue;
+    }
+
+    const measure = drink[`strMeasure${index}`]?.trim();
+    ingredients.push(measure ? `- ${measure} ${ingredient}` : `- ${ingredient}`);
+  }
+
+  return ingredients.join('\n');
+}
+
+function formatDrinkMarkdown(drink) {
+  return [
+    `## ${drink.strDrink}`,
+    '',
+    `![${drink.strDrink}](${drink.strDrinkThumb}/medium)`,
+    '',
+    `**Category**: ${drink.strCategory}`,
+    '',
+    `**Alcoholic**: ${toAlcoholicValue(drink.strAlcoholic)}`,
+    '',
+    '### Ingredients',
+    '',
+    buildIngredientsList(drink),
+    '',
+    '### Instructions',
+    '',
+    drink.strInstructions,
+    '',
+    `Serve in: ${drink.strGlass}`,
+  ].join('\n');
+}
+
+function formatMarkdown(drinks) {
+  const drinksMarkdown = drinks.map(formatDrinkMarkdown).join('\n\n');
+  return `# Cocktail Recipes\n\n${drinksMarkdown}\n`;
+}
 
 export async function main() {
   if (process.argv.length < 3) {
@@ -20,10 +68,26 @@ export async function main() {
 
   try {
     // 1. Fetch data from the API at the given URL
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch cocktails (status: ${response.status})`);
+    }
+
+    const data = await response.json();
+
+    if (!data.drinks) {
+      throw new Error('No cocktails found with that name.');
+    }
+
     // 2. Generate markdown content to match the examples
+    const markdown = formatMarkdown(data.drinks);
+
     // 3. Write the generated content to a markdown file as given by outPath
+    await fs.writeFile(outPath, markdown, 'utf-8');
   } catch (error) {
     // 4. Handle errors
+    console.error(`Error: ${error.message}`);
   }
 }
 
